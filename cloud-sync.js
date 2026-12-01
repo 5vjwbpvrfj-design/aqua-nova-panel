@@ -16,17 +16,22 @@
       <p id="cloud-message">Los pedidos, clientes, notas, ingresos, gastos y bitácoras se guardarán en la nube.</p>
       <div id="cloud-error" class="cloud-error" role="alert"></div>
       <section id="cloud-login">
-        <label for="cloud-email">Correo autorizado</label>
-        <input id="cloud-email" type="email" autocomplete="email" placeholder="nombre@correo.com">
-        <button id="cloud-send-code">Enviar enlace de acceso</button>
+        <label for="cloud-email">Usuario (correo autorizado)</label>
+        <input id="cloud-email" type="email" autocomplete="username" placeholder="nombre@correo.com">
+        <label for="cloud-password">Contraseña</label>
+        <input id="cloud-password" type="password" autocomplete="current-password" minlength="8" placeholder="Mínimo 8 caracteres">
+        <div class="cloud-actions">
+          <button id="cloud-sign-in">Iniciar sesión</button>
+          <button id="cloud-create-account" class="secondary">Crear cuenta</button>
+          <button id="cloud-reset-request" class="secondary">Olvidé mi contraseña</button>
+        </div>
       </section>
-      <section id="cloud-factor" class="cloud-hidden">
-        <p id="cloud-factor-instructions"></p>
-        <img id="cloud-qr" class="cloud-qr cloud-hidden" alt="Código QR para Microsoft Authenticator">
-        <p id="cloud-secret" class="cloud-note cloud-hidden"></p>
-        <label for="cloud-totp-code">Código de Microsoft Authenticator</label>
-        <input id="cloud-totp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456">
-        <button id="cloud-verify-totp">Verificar código</button>
+      <section id="cloud-recovery" class="cloud-hidden">
+        <label for="cloud-new-password">Nueva contraseña</label>
+        <input id="cloud-new-password" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo 8 caracteres">
+        <label for="cloud-confirm-password">Confirma la contraseña</label>
+        <input id="cloud-confirm-password" type="password" autocomplete="new-password" minlength="8" placeholder="Repite la contraseña">
+        <button id="cloud-save-password">Guardar contraseña</button>
       </section>
       <section id="cloud-choice" class="cloud-hidden">
         <div id="cloud-choice-details" class="cloud-note"></div>
@@ -37,18 +42,19 @@
         <button id="cloud-download-backup" class="secondary">Descargar respaldo local</button>
       </section>
       <section id="cloud-ready" class="cloud-hidden">
-        <p class="cloud-note">Sesión segura activa. Se sincroniza cada cambio guardado en el panel.</p>
+        <p class="cloud-note">Sesión activa. Se sincroniza cada cambio guardado en el panel.</p>
         <button id="cloud-enter">Abrir panel</button>
       </section>
       <div class="cloud-actions">
         <button id="cloud-retry" class="secondary cloud-hidden">Reintentar conexión</button>
       </div>
-      <p class="cloud-note">Solo las cuentas autorizadas por AQUA NOVA pueden consultar o cambiar los datos. Cada cuenta debe verificar su correo y registrar Microsoft Authenticator.</p>
+      <p class="cloud-note">Usa como usuario uno de los correos autorizados por AQUA NOVA. Las cuentas nuevas deben confirmar su correo una vez antes del primer acceso.</p>
     </section>`;
   document.body.appendChild(gate);
 
   const $ = id => document.getElementById(id);
-  let client, email = '', factorId = '', challengeId = '', factorMode = '', cloudVersion = null;
+  let client, email = '', cloudVersion = null;
+  let recoveryPending = false, sessionLoaded = false;
   let cloudReady = false, syncPaused = false, saveTimer = null;
   const setError = text => { $('cloud-error').textContent = text || ''; };
   const setStatus = text => {
@@ -63,7 +69,6 @@
     $('cloud-status-text').textContent = text;
     $('cloud-account').textContent = email;
   };
-  const showOnly = id => ['cloud-login','cloud-factor','cloud-choice','cloud-ready'].forEach(x => $(x).classList.toggle('cloud-hidden', x !== id));
   function lockPanel() {
     cloudReady = false;
     if ($('cloud-status')) $('cloud-status').remove();
@@ -78,10 +83,29 @@
   }
   function showLogin(message = '') {
     $('cloud-title').textContent = 'Iniciar sesión';
-    $('cloud-message').textContent = message || 'Te enviaremos un enlace por correo para validar el acceso. Después registrarás o confirmarás Microsoft Authenticator.';
+    $('cloud-message').textContent = message || 'Escribe tu correo autorizado y contraseña.';
     $('cloud-login').classList.remove('cloud-hidden');
-    $('cloud-factor').classList.add('cloud-hidden'); $('cloud-choice').classList.add('cloud-hidden'); $('cloud-ready').classList.add('cloud-hidden');
+    $('cloud-recovery').classList.add('cloud-hidden'); $('cloud-choice').classList.add('cloud-hidden'); $('cloud-ready').classList.add('cloud-hidden');
     $('cloud-retry').classList.add('cloud-hidden'); setError(''); gate.hidden = false;
+  }
+  function showPasswordRecovery() {
+    $('cloud-title').textContent = 'Crear nueva contraseña';
+    $('cloud-message').textContent = `Confirma una contraseña nueva para ${email}.`;
+    $('cloud-login').classList.add('cloud-hidden'); $('cloud-recovery').classList.remove('cloud-hidden');
+    $('cloud-choice').classList.add('cloud-hidden'); $('cloud-ready').classList.add('cloud-hidden');
+    $('cloud-retry').classList.add('cloud-hidden'); setError(''); gate.hidden = false;
+    document.documentElement.classList.add('cloud-pending');
+  }
+  function authRedirectUrl() {
+    if (location.protocol === 'file:') throw new Error('Abre el panel desde su dirección HTTPS para continuar.');
+    const redirect = new URL(location.href); redirect.search = ''; redirect.hash = '';
+    return redirect.toString();
+  }
+  async function startSession(session) {
+    if (!session || recoveryPending || sessionLoaded) return;
+    sessionLoaded = true;
+    email = (session.user.email || '').toLowerCase();
+    await loadAndReconcile();
   }
   function localData() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch { return null; }
@@ -107,8 +131,8 @@
   }
   function showReady() {
     $('cloud-title').textContent = 'Datos sincronizados';
-    $('cloud-message').textContent = 'Tu sesión tiene segundo factor y el panel puede guardar cambios en la base compartida.';
-    $('cloud-ready').classList.remove('cloud-hidden'); $('cloud-login').classList.add('cloud-hidden'); $('cloud-factor').classList.add('cloud-hidden'); $('cloud-choice').classList.add('cloud-hidden');
+    $('cloud-message').textContent = 'Tu sesión de correo está activa y el panel puede guardar cambios en la base compartida.';
+    $('cloud-ready').classList.remove('cloud-hidden'); $('cloud-login').classList.add('cloud-hidden'); $('cloud-recovery').classList.add('cloud-hidden'); $('cloud-choice').classList.add('cloud-hidden');
     gate.hidden = false;
     $('cloud-enter').onclick = unlockPanel;
   }
@@ -131,7 +155,7 @@
     $('cloud-title').textContent = both ? 'Hay datos en ambos lados' : 'Copiar datos existentes a la nube';
     $('cloud-message').textContent = both ? 'Elige qué copia debe quedar en este navegador y en la base compartida.' : 'Encontré información guardada en este navegador. Elige si quieres subirla a la nube o usar la copia compartida.';
     $('cloud-choice-details').innerHTML = `<strong>Este navegador:</strong> ${counts(local)}<br><strong>Nube:</strong> ${counts(cloud)}<br><br>Subir información transmite pedidos, datos de clientes y registros operativos a tu base AQUA NOVA.`;
-    $('cloud-choice').classList.remove('cloud-hidden'); $('cloud-login').classList.add('cloud-hidden'); $('cloud-factor').classList.add('cloud-hidden'); $('cloud-ready').classList.add('cloud-hidden');
+    $('cloud-choice').classList.remove('cloud-hidden'); $('cloud-login').classList.add('cloud-hidden'); $('cloud-recovery').classList.add('cloud-hidden'); $('cloud-ready').classList.add('cloud-hidden');
     $('cloud-use-cloud').onclick = () => { applyCloud(cloud); showReady(); };
     $('cloud-upload-local').textContent = both ? 'Reemplazar nube con datos locales' : 'Subir datos locales a la nube';
     $('cloud-upload-local').onclick = async () => {
@@ -159,7 +183,7 @@
   async function loadAndReconcile() {
     $('cloud-title').textContent = 'Revisando datos guardados';
     $('cloud-message').textContent = 'Comparando esta copia del navegador con la base compartida.';
-    $('cloud-login').classList.add('cloud-hidden'); $('cloud-factor').classList.add('cloud-hidden'); $('cloud-choice').classList.add('cloud-hidden'); $('cloud-ready').classList.add('cloud-hidden');
+    $('cloud-login').classList.add('cloud-hidden'); $('cloud-recovery').classList.add('cloud-hidden'); $('cloud-choice').classList.add('cloud-hidden'); $('cloud-ready').classList.add('cloud-hidden');
     gate.hidden = false;
     try {
       const row = await refreshCloudRow(); cloudVersion = row.version;
@@ -177,62 +201,66 @@
       $('cloud-retry').onclick = () => loadAndReconcile();
     }
   }
-  async function requireSecondFactor(session) {
-    email = (session.user.email || '').toLowerCase();
-    const { data: assurance, error: assuranceError } = await client.auth.mfa.getAuthenticatorAssuranceLevel();
-    if (assuranceError) throw assuranceError;
-    if (assurance.currentLevel === 'aal2') { await loadAndReconcile(); return; }
-    const { data: listed, error: listError } = await client.auth.mfa.listFactors();
-    if (listError) throw listError;
-    const verified = (listed.totp || []).find(f => f.status === 'verified');
-    if (verified) {
-      factorId = verified.id; factorMode = 'verify';
-      $('cloud-factor-instructions').textContent = 'Escribe el código temporal que aparece en Microsoft Authenticator.';
-      $('cloud-qr').classList.add('cloud-hidden'); $('cloud-secret').classList.add('cloud-hidden');
-    } else {
-      const pending = (listed.totp || []).find(f => f.status !== 'verified');
-      if (pending) await client.auth.mfa.unenroll({ factorId: pending.id });
-      const { data: enrolled, error: enrollError } = await client.auth.mfa.enroll({ factorType: 'totp', friendlyName: 'Microsoft Authenticator' });
-      if (enrollError) throw enrollError;
-      factorId = enrolled.id; factorMode = 'enroll';
-      $('cloud-factor-instructions').textContent = 'Escanea este QR desde Microsoft Authenticator. Luego escribe el código de seis dígitos para activar la verificación.';
-      $('cloud-qr').src = enrolled.totp.qr_code; $('cloud-qr').classList.remove('cloud-hidden');
-      $('cloud-secret').textContent = `Si no puedes escanear el QR, agrega esta clave manualmente: ${enrolled.totp.secret}`;
-      $('cloud-secret').classList.remove('cloud-hidden');
-    }
-    $('cloud-title').textContent = factorMode === 'enroll' ? 'Configurar Microsoft Authenticator' : 'Verificación en dos pasos';
-    $('cloud-message').textContent = `Cuenta: ${email}`;
-    $('cloud-login').classList.add('cloud-hidden'); $('cloud-factor').classList.remove('cloud-hidden'); $('cloud-choice').classList.add('cloud-hidden'); $('cloud-ready').classList.add('cloud-hidden');
-    $('cloud-verify-totp').onclick = verifyTotp;
-  }
-  async function verifyTotp() {
-    setError('');
-    const code = $('cloud-totp-code').value.replace(/\s/g, '');
-    if (!/^\d{6}$/.test(code)) { setError('Escribe los seis dígitos de la aplicación.'); return; }
-    $('cloud-verify-totp').disabled = true;
-    try {
-      const { data: challenge, error: challengeError } = await client.auth.mfa.challenge({ factorId });
-      if (challengeError) throw challengeError;
-      challengeId = challenge.id;
-      const { error } = await client.auth.mfa.verify({ factorId, challengeId, code });
-      if (error) throw error;
-      await loadAndReconcile();
-    } catch (e) { setError(`No se pudo verificar el código: ${e.message || e}`); }
-    finally { $('cloud-verify-totp').disabled = false; }
-  }
-  async function sendEmailCode() {
+  async function signInWithPassword() {
     setError('');
     const entered = $('cloud-email').value.trim().toLowerCase();
     if (!entered || !entered.includes('@')) { setError('Escribe un correo válido.'); return; }
-    if (location.protocol === 'file:') { setError('Este archivo aún está abierto localmente. Primero hay que publicarlo en una dirección HTTPS para que el enlace seguro regrese al panel.'); return; }
-    email = entered; $('cloud-send-code').disabled = true;
+    const password = $('cloud-password').value;
+    if (!password) { setError('Escribe tu contraseña.'); return; }
+    email = entered; $('cloud-sign-in').disabled = true;
     try {
-      const redirect = new URL(location.href); redirect.search = ''; redirect.hash = '';
-      const { error } = await client.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: redirect.toString() } });
+      const { data, error } = await client.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      $('cloud-message').textContent = `Enviamos un enlace a ${email}. Ábrelo en el mismo navegador donde usas AQUA NOVA; volverás al panel y después confirmarás Microsoft Authenticator.`;
-    } catch (e) { setError(`No se pudo enviar el enlace: ${e.message || e}`); }
-    finally { $('cloud-send-code').disabled = false; }
+      $('cloud-password').value = '';
+      await startSession(data.session);
+    } catch (e) { $('cloud-password').value = ''; setError(`No se pudo iniciar sesión: ${e.message || e}`); }
+    finally { $('cloud-sign-in').disabled = false; }
+  }
+  async function createAccount() {
+    setError('');
+    const entered = $('cloud-email').value.trim().toLowerCase();
+    const password = $('cloud-password').value;
+    if (!entered || !entered.includes('@')) { setError('Escribe el correo autorizado que usarás como usuario.'); return; }
+    if (password.length < 8) { setError('La contraseña debe tener al menos 8 caracteres.'); return; }
+    email = entered; $('cloud-create-account').disabled = true;
+    try {
+      const { data, error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: authRedirectUrl() } });
+      if (error) throw error;
+      $('cloud-password').value = '';
+      if (data.session) await startSession(data.session);
+      else $('cloud-message').textContent = `Enviamos un enlace de confirmación a ${email}. Confirma el correo una vez y después inicia sesión con usuario y contraseña.`;
+    } catch (e) { $('cloud-password').value = ''; setError(`No se pudo crear la cuenta: ${e.message || e}`); }
+    finally { $('cloud-create-account').disabled = false; }
+  }
+  async function requestPasswordReset() {
+    setError('');
+    const entered = $('cloud-email').value.trim().toLowerCase();
+    if (!entered || !entered.includes('@')) { setError('Escribe el correo de tu cuenta.'); return; }
+    email = entered; $('cloud-reset-request').disabled = true;
+    try {
+      const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: authRedirectUrl() });
+      if (error) throw error;
+      $('cloud-message').textContent = `Si la cuenta está registrada, enviaremos a ${email} un enlace para crear o recuperar la contraseña.`;
+    } catch (e) { setError(`No se pudo enviar la recuperación: ${e.message || e}`); }
+    finally { $('cloud-reset-request').disabled = false; }
+  }
+  async function saveNewPassword() {
+    setError('');
+    const password = $('cloud-new-password').value;
+    const confirmation = $('cloud-confirm-password').value;
+    if (password.length < 8) { setError('La contraseña debe tener al menos 8 caracteres.'); return; }
+    if (password !== confirmation) { setError('Las contraseñas no coinciden.'); return; }
+    $('cloud-save-password').disabled = true;
+    try {
+      const { error } = await client.auth.updateUser({ password });
+      if (error) throw error;
+      $('cloud-new-password').value = ''; $('cloud-confirm-password').value = '';
+      recoveryPending = false; sessionLoaded = false;
+      const { data, error: sessionError } = await client.auth.getSession();
+      if (sessionError) throw sessionError;
+      await startSession(data.session);
+    } catch (e) { setError(`No se pudo guardar la contraseña: ${e.message || e}`); }
+    finally { $('cloud-save-password').disabled = false; }
   }
   function scheduleSave() {
     clearTimeout(saveTimer);
@@ -256,7 +284,7 @@
     $('cloud-title').textContent = 'No se pudo iniciar la conexión';
     $('cloud-message').textContent = message;
     setError('El panel necesita conexión al servicio de nube para validar la cuenta.');
-    $('cloud-login').classList.add('cloud-hidden'); $('cloud-retry').classList.remove('cloud-hidden');
+    $('cloud-login').classList.add('cloud-hidden'); $('cloud-recovery').classList.add('cloud-hidden'); $('cloud-retry').classList.remove('cloud-hidden');
     $('cloud-retry').onclick = () => location.reload();
   }
 
@@ -271,16 +299,22 @@
     originalSetItem.call(this, key, value);
     if (key === STORAGE_KEY && !syncPaused) scheduleSave();
   };
-  $('cloud-send-code').onclick = sendEmailCode;
+  $('cloud-sign-in').onclick = signInWithPassword;
+  $('cloud-create-account').onclick = createAccount;
+  $('cloud-reset-request').onclick = requestPasswordReset;
+  $('cloud-save-password').onclick = saveNewPassword;
   $('cloud-download-backup').onclick = () => downloadBackup(localData() || {});
   $('cloud-email').value = localStorage.getItem('aquaNovaLastEmail') || '';
   $('cloud-email').addEventListener('change', () => localStorage.setItem('aquaNovaLastEmail', $('cloud-email').value.trim().toLowerCase()));
   client.auth.onAuthStateChange((event, session) => {
-    if (event === 'SIGNED_OUT') { lockPanel(); showLogin('Sesión cerrada.'); }
+    if (event === 'SIGNED_OUT') { sessionLoaded = false; recoveryPending = false; lockPanel(); showLogin('Sesión cerrada.'); }
+    if (event === 'PASSWORD_RECOVERY') { recoveryPending = true; sessionLoaded = false; email = (session?.user?.email || $('cloud-email').value).toLowerCase(); showPasswordRecovery(); }
+    if (event === 'SIGNED_IN' && session && !recoveryPending) setTimeout(() => startSession(session), 0);
   });
   client.auth.getSession().then(({ data, error }) => {
     if (error) throw error;
-    if (data.session) { email = (data.session.user.email || '').toLowerCase(); requireSecondFactor(data.session).catch(e => { showLogin('Verificación de cuenta necesaria.'); setError(e.message || String(e)); }); }
+    if (data.session && recoveryPending) showPasswordRecovery();
+    else if (data.session) startSession(data.session);
     else showLogin();
   }).catch(e => { showLogin(); setError(`Error al revisar la sesión: ${e.message || e}`); });
   window.addEventListener('online', () => { if (cloudReady) scheduleSave(); });
