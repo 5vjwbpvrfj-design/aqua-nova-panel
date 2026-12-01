@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQUA NOVA</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f0f8ff;
+            color: #123456;
+            text-align: center;
+        }
+        header {
+            background-color: #0066cc;
+            color: white;
+            padding: 40px 20px;
+        }
+        header h1 {
+            font-size: 38px;
+            margin-bottom: 10px;
+        }
+        header p {
+            font-size: 18px;
+        }
+        .contenedor {
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+        .producto {
+            background-color: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px #00000015;
+        }
+        .producto h2 {
+            color: #0066cc;
+        }
+        .garrafon {
+            font-size: 80px;
+        }
+        .precio {
+            font-size: 28px;
+            font-weight: bold;
+            color: #0066cc;
+        }
+        button {
+            background-color: #0066cc;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #004c99;
+        }
+        footer {
+            margin-top: 40px;
+            padding: 20px;
+            color: #667788;
+        }
+
+        .marca {
+            max-width: 270px;
+            margin: 0 auto 20px;
+        }
+        .marca img {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+        }
+        .info-entrega {
+            background: #e7f4ff;
+            border-radius: 12px;
+            padding: 14px;
+            margin: 18px 0;
+            color: #004c99;
+            line-height: 1.6;
+        }
+
+        form {
+            margin-top: 25px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin: 16px 0 7px;
+            font-weight: bold;
+        }
+        input, select, textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #c5d8e8;
+            border-radius: 9px;
+            font: inherit;
+            background: #fff;
+            color: #123456;
+        }
+        textarea {
+            min-height: 85px;
+            resize: vertical;
+        }
+        form button {
+            width: 100%;
+            margin-top: 22px;
+        }
+        .nota {
+            font-size: 14px;
+            color: #667788;
+            text-align: center;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>AQUA NOVA</h1>
+        <p>Agua purificada a domicilio</p>
+    </header>
+
+    <div class="contenedor">
+        <div class="producto">
+            <div class="marca"><img src="logo-aqua-nova.jpeg" alt="Logotipo de AQUA NOVA"></div>
+            <div class="garrafon">💧</div>
+            <h2>Garrafón de agua purificada</h2>
+            <p>Agua de calidad para tu hogar y negocio.</p>
+            <div class="precio" id="precioUnitario">$35.00</div>
+            <div class="info-entrega">Garrafón de agua purificada<br>Pedidos por WhatsApp<br>Horario solicitado sujeto a confirmación</div>
+
+            <form id="pedidoForm">
+                <label for="cantidad">¿Cuántos garrafones deseas?</label>
+                <input type="number" id="cantidad" name="cantidad" min="1" step="1" value="1" required>
+
+                <label for="nombre">Nombre del cliente</label>
+                <input type="text" id="nombre" name="nombre" autocomplete="name" required>
+
+                <label for="telefonoCliente">Tu teléfono de contacto</label>
+                <input type="tel" id="telefonoCliente" name="telefonoCliente" autocomplete="tel" inputmode="tel" placeholder="10 dígitos" pattern="[0-9 +()-]{10,18}" required>
+
+                <label for="direccion">Dirección de entrega</label>
+                <textarea id="direccion" name="direccion" autocomplete="street-address" placeholder="Calle, número, colonia y referencias" required></textarea>
+
+                <label for="fecha">Fecha de entrega solicitada</label>
+                <input type="date" id="fecha" name="fecha" required>
+
+                <label for="horario">Horario de entrega solicitado</label>
+                <select id="horario" name="horario" required>
+                    <option value="">Selecciona un horario</option>
+                    <option>9:00 a. m. – 11:00 a. m.</option>
+                    <option>11:00 a. m. – 1:00 p. m.</option>
+                    <option>1:00 p. m. – 3:00 p. m.</option>
+                    <option>3:00 p. m. – 5:00 p. m.</option>
+                    <option>Otro horario (consultar disponibilidad)</option>
+                </select>
+
+                <button type="submit">Enviar pedido por WhatsApp</button>
+                <p class="nota">El horario es una solicitud y se confirmará según disponibilidad.</p>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        AQUA NOVA © 2026 · Purificadora: Mariscal y Piña 7, San Francisquito, 76058 Santiago de Querétaro, Qro.
+    </footer>
+
+    <script>
+        // Destino de WhatsApp AQUA NOVA: código de México (52) + número nacional.
+        const telefono = "524481077555";
+        const precioPorGarrafon = 35;
+        document.getElementById("precioUnitario").textContent =
+            new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(precioPorGarrafon);
+
+        const fechaInput = document.getElementById("fecha");
+        const hoy = new Date();
+        const fechaLocal = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000)
+            .toISOString()
+            .split("T")[0];
+        fechaInput.min = fechaLocal;
+        fechaInput.value = fechaLocal;
+
+        document.getElementById("pedidoForm").addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            const cantidad = Number(document.getElementById("cantidad").value);
+            const total = cantidad * precioPorGarrafon;
+            const moneda = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
+            const telefonoCliente = document.getElementById("telefonoCliente").value.trim();
+            const telefonoNormalizado = telefonoCliente.replace(/\D/g, "");
+            const nombre = document.getElementById("nombre").value.trim();
+            const direccion = document.getElementById("direccion").value.trim();
+            const fecha = document.getElementById("fecha").value;
+            const horario = document.getElementById("horario").value;
+
+            const mensaje =
+                "Hola, AQUA NOVA. Quiero realizar un pedido de agua purificada.\n" +
+                "Cantidad de garrafones: " + cantidad + "\n" +
+                "Precio por garrafón: " + moneda.format(precioPorGarrafon) + "\n" +
+                "Total: " + moneda.format(total) + "\n" +
+                "Nombre: " + nombre + "\n" +
+                "Teléfono: " + telefonoNormalizado + "\n" +
+                "Dirección de entrega: " + direccion + "\n" +
+                "Fecha solicitada: " + fecha + "\n" +
+                "Horario solicitado: " + horario + "\n\n" +
+                "Entiendo que el horario está sujeto a confirmación.";
+
+            const url = "https://wa.me/" + telefono + "?text=" + encodeURIComponent(mensaje);
+            window.open(url, "_blank");
+        });
+    </script>
+</body>
+</html>
