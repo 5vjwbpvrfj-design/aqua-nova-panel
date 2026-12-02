@@ -6,6 +6,8 @@
   const TABLE = 'AQUA_NOVA';
   const BUSINESS_KEY = 'AQUA_NOVA';
   const STORAGE_KEY = 'aquaNovaData';
+  window.aquaNovaCurrentEmail = '';
+  window.aquaNovaIsOwner = false;
 
   const gate = document.createElement('div');
   gate.id = 'cloud-gate';
@@ -58,6 +60,7 @@
   let cloudReady = false, syncPaused = false, saveTimer = null;
   const setError = text => { $('cloud-error').textContent = text || ''; };
   const setStatus = text => {
+    window.dispatchEvent(new CustomEvent('aquanova-cloud-status', { detail: { status: text } }));
     let badge = $('cloud-status');
     if (!badge) {
       badge = document.createElement('div'); badge.id = 'cloud-status';
@@ -70,13 +73,27 @@
     $('cloud-account').textContent = email;
   };
   function lockPanel() {
+    window.aquaNovaCurrentEmail = '';
+    window.aquaNovaIsOwner = false;
+    window.dispatchEvent(new CustomEvent('aquanova-auth-change'));
     cloudReady = false;
     if ($('cloud-status')) $('cloud-status').remove();
     gate.hidden = false;
     document.documentElement.classList.add('cloud-pending');
   }
-  function unlockPanel() {
+  async function unlockPanel() {
+    let isOwner = false;
+    try {
+      const { data, error } = await client.rpc('aqua_nova_is_owner');
+      if (error) throw error;
+      isOwner = data === true;
+    } catch (e) {
+      setError(`No se pudo validar el perfil propietario: ${e.message || e}`);
+    }
     cloudReady = true;
+    window.aquaNovaCurrentEmail = email;
+    window.aquaNovaIsOwner = isOwner;
+    window.dispatchEvent(new CustomEvent('aquanova-auth-change', { detail: { email, isOwner } }));
     gate.hidden = true;
     document.documentElement.classList.remove('cloud-pending');
     setStatus('Nube conectada');
@@ -112,11 +129,11 @@
   }
   function hasRecords(d) {
     if (!d || typeof d !== 'object') return false;
-    return ['orders','payments','expenses','wholesaleClients','invoices','remissions','logs'].some(k => Array.isArray(d[k]) && d[k].length) || Object.keys(d.customers || {}).length > 0;
+    return ['orders','payments','expenses','wholesaleClients','invoices','remissions','logs','taxPayments','monthlyClosings'].some(k => Array.isArray(d[k]) && d[k].length) || Object.keys(d.customers || {}).length > 0 || Object.keys(d.priceTiers || {}).length > 0;
   }
   function counts(d) {
     const v = d || {};
-    return `Pedidos: ${(v.orders || []).length} · clientes: ${Object.keys(v.customers || {}).length} · notas: ${(v.remissions || []).length} · bitácoras: ${(v.logs || []).length}`;
+    return `Pedidos: ${(v.orders || []).length} · clientes: ${Object.keys(v.customers || {}).length} · notas: ${(v.remissions || []).length} · bitácoras: ${(v.logs || []).length} · cierres: ${(v.monthlyClosings || []).length}`;
   }
   function stable(value) {
     if (Array.isArray(value)) return '[' + value.map(stable).join(',') + ']';
