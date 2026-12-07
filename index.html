@@ -51,7 +51,7 @@
         <div class="actions"><button id="submitOrder" type="submit" disabled>Enviar pedido</button><p class="privacy">Usaremos tus datos para preparar y confirmar esta entrega. No se muestran públicamente.</p></div>
       </form>
       <div id="status" class="status" role="status" aria-live="polite"></div>
-      <p class="whatsapp">¿Prefieres escribirnos? <a href="https://wa.me/524424704050" target="_blank" rel="noopener">WhatsApp 442 470 4050</a></p>
+      <p class="whatsapp">¿Prefieres pedir por WhatsApp? <a id="whatsappOrderLink" href="https://wa.me/524424704050" target="_blank" rel="noopener">Abrir chat con AQUA NOVA · 442 470 4050</a><br><span>El formulario de esta página registra tu solicitud automáticamente.</span></p>
     </section>
   </main>
   <footer>AQUA NOVA · Mariscal y Piña 7, San Francisquito, Querétaro.<br>La entrega está sujeta a disponibilidad y confirmación.</footer>
@@ -62,6 +62,9 @@
       'use strict';
       const SUPABASE_URL = 'https://xocljgjmczyjclngtjlx.supabase.co';
       const SUPABASE_KEY = 'sb_publishable_V8rLKiwKRtrPpp_gLcv2dg_V2E7VfTA';
+      const whatsappOrderLink = document.getElementById('whatsappOrderLink');
+      const whatsappOrderTemplate = 'Hola AQUA NOVA, quiero hacer un pedido.\nNombre:\nGarrafones:\nDomicilio completo:\nFecha de entrega (AAAA-MM-DD):\nHorario:\nIndicaciones:';
+      whatsappOrderLink.href = 'https://wa.me/524424704050?text=' + encodeURIComponent(whatsappOrderTemplate);
       const form = document.getElementById('orderForm');
       const button = document.getElementById('submitOrder');
       const status = document.getElementById('status');
