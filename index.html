@@ -91,41 +91,87 @@
       .loyalty-terms{font-size:11px}
     }
   </style>
+  <style id="compact-customer-order">
+    main{width:min(760px,100% - 28px);margin:18px auto 28px}
+    .card{padding:24px;border-radius:16px}
+    .order-heading{margin:0 0 13px}
+    .promise-kicker{display:block;margin:0 0 3px;color:#147bb2;font-size:10px;font-weight:800;letter-spacing:.12em}
+    .order-heading h1{margin:0 0 4px;font-size:clamp(25px,3.6vw,32px);line-height:1.14;color:#173b5b}
+    .intro{margin:0;color:#627d93;font-size:14px;line-height:1.45}
+    .loyalty-card{margin:0 0 14px;padding:0 12px;border:1px solid #c5deed;border-radius:12px;background:#f6fbfe}
+    .loyalty-summary{display:flex;min-height:46px;align-items:center;gap:10px;list-style:none;cursor:pointer}
+    .loyalty-summary::-webkit-details-marker{display:none}
+    .loyalty-tag{color:#0c6396;font-size:12px;font-weight:800}
+    .loyalty-summary strong{color:#193e5b;font-size:13px;line-height:1.25}
+    .loyalty-more{margin-left:auto;flex:none;color:#09699f;font-size:11px;font-weight:700}
+    .loyalty-detail{padding:0 0 10px}
+    .loyalty-stamps{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+    .loyalty-stamps span{width:30px;height:30px;max-width:none;aspect-ratio:auto;font-size:11px}
+    .loyalty-stamps .free{font-size:9px}.loyalty-stamps .free small{font-size:6px}
+    .loyalty-terms{font-size:11px}
+    #orderForm{gap:11px}
+    #orderForm label{margin-bottom:4px;color:#214969;font-size:13px}
+    #orderForm input,#orderForm select,#orderForm textarea{min-height:46px;padding:9px 11px;border-radius:9px;font-size:15px}
+    #orderForm textarea{min-height:68px}
+    #orderForm .hint{margin-top:3px;font-size:11px}
+    .optional-notes{padding:0;border:0}
+    .optional-notes summary{margin:0 0 6px;color:#09699f;font-size:12px;font-weight:700;cursor:pointer;list-style:none}
+    .optional-notes summary::-webkit-details-marker{display:none}
+    .optional-notes summary span{color:#627d93;font-weight:400}
+    .optional-notes[open] summary{margin-bottom:7px}
+    #orderForm .summary{padding:9px 12px;font-size:14px}
+    #orderForm .actions{gap:7px;margin-top:0}
+    #orderForm .actions button{min-height:48px;border-radius:10px;font-size:16px}
+    #orderForm .privacy{font-size:11px}
+    .whatsapp{margin-top:12px;font-size:13px}
+    @media(max-width:560px){
+      header{padding:calc(7px + env(safe-area-inset-top)) 12px 7px}
+      header img{width:42px;height:42px}.brand{gap:8px}.brand strong{font-size:15px}.brand span{font-size:11px}
+      .staff-link{font-size:10px;padding:6px 8px}
+      main{width:calc(100% - 18px);margin:9px auto calc(18px + env(safe-area-inset-bottom))}
+      .card{padding:15px 12px;border-radius:14px}
+      .order-heading{margin-bottom:10px}.order-heading h1{font-size:24px}.intro{font-size:12px}
+      .loyalty-card{margin-bottom:11px;padding:0 9px}.loyalty-summary{min-height:42px;gap:6px;flex-wrap:wrap}.loyalty-tag{font-size:10px}.loyalty-summary strong{font-size:11px}.loyalty-more{font-size:10px}
+      #orderForm{gap:9px}
+      #orderForm label{font-size:12px}
+      #orderForm input,#orderForm select,#orderForm textarea{min-height:44px;padding:8px 9px;font-size:16px}
+      #orderForm textarea{min-height:62px}
+      #orderForm .hint{font-size:10px}
+      #orderForm .actions button{min-height:48px}
+      .whatsapp{margin-top:9px;font-size:12px}
+      footer{font-size:10px}
+    }
+    @media(min-width:390px) and (max-width:560px){#orderForm{grid-template-columns:repeat(2,minmax(0,1fr))}#orderForm .field.full,#orderForm .actions{grid-column:1/-1}}
+    @media(max-width:389px){#orderForm{grid-template-columns:minmax(0,1fr)}#orderForm .field,#orderForm .field.full,#orderForm .actions{grid-column:1/-1}.loyalty-summary{align-items:flex-start;flex-direction:column;padding:7px 0}.loyalty-more{margin-left:0}}
+  </style>
 </head>
 <body>
   <header><div class="brand"><img src="logo-aqua-nova.jpeg" alt="Logotipo AQUA NOVA"><div><strong>AQUA NOVA</strong><span>Agua purificada a domicilio</span></div></div><a class="staff-link" href="Panel_pedidos.html">Acceso del personal</a></header>
   <main>
     <section class="card">
-      <h1>Haz tu pedido</h1>
-      <p class="intro">Llena el formulario. AQUA NOVA recibirá tu solicitud y confirmará el horario de entrega.</p>
-      <div class="promise">
-        <span class="promise-kicker">AQUA NOVA · AGUA A DOMICILIO</span>
-        <h2>Que no te falte agua en casa.</h2>
-        <p>Programa tu entrega y mantén tu hogar abastecido, sin carreras de último minuto.</p>
+      <div class="order-heading">
+        <span class="promise-kicker">AQUA NOVA · ENTREGA A DOMICILIO</span>
+        <h1>Que no te falte agua en casa.</h1>
+        <p class="intro">Haz tu pedido en menos de un minuto. Confirmamos la entrega por WhatsApp.</p>
       </div>
-      <section class="loyalty-card" aria-label="Tarjeta de lealtad AQUA NOVA">
-        <div class="loyalty-head">
-          <span class="loyalty-tag">Tarjeta de lealtad AQUA NOVA</span>
-          <span class="loyalty-retail">Para compras de menudeo</span>
-        </div>
-        <strong class="loyalty-title">Compra 9 garrafones y el 10.º va por nuestra cuenta.</strong>
-        <div class="loyalty-stamps" aria-label="Nueve compras pagadas y el décimo garrafón gratis">
+      <details class="loyalty-card">
+        <summary class="loyalty-summary"><span class="loyalty-tag">Tarjeta de lealtad · Menudeo</span><strong>9 garrafones pagados; el 10.º es gratis</strong><span class="loyalty-more">Ver promo</span></summary>
+        <div class="loyalty-detail"><div class="loyalty-stamps" aria-label="Nueve compras pagadas y el décimo garrafón gratis">
           <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span class="free">10<small>GRATIS</small></span>
-        </div>
-        <small class="loyalty-terms">Se cuentan garrafones de menudeo entregados y pagados por completo. Mayoreo y empresas no participan.</small>
-      </section>
+        </div><small class="loyalty-terms">Se cuentan garrafones de menudeo entregados y pagados por completo. Mayoreo y empresas no participan.</small></div>
+      </details>
       <form id="orderForm">
-        <div class="field"><label for="quantity">Garrafones</label><input id="quantity" name="quantity" type="number" min="1" max="30" step="1" value="1" required inputmode="numeric"><span class="hint">Máximo 30 por solicitud.</span></div>
-        <div class="field"><label for="bottleType">Tipo de garrafón</label><select id="bottleType" name="bottleType" required><option value="">Selecciona</option><option>Ciel</option><option>Bonafont</option><option>Epura</option><option>Otro</option></select></div>
-        <div class="field"><label for="name">Nombre</label><input id="name" name="name" type="text" minlength="2" maxlength="100" autocomplete="name" required></div>
-        <div class="field"><label for="phone">Teléfono / WhatsApp</label><input id="phone" name="phone" type="tel" minlength="10" maxlength="18" autocomplete="tel" inputmode="tel" placeholder="10 dígitos" required></div>
-        <div class="field"><label for="date">Fecha solicitada</label><input id="date" name="date" type="date" required></div>
-        <div class="field"><label for="schedule">Horario solicitado</label><select id="schedule" name="schedule" required><option value="">Selecciona</option><option>9:00 a. m. – 11:00 a. m.</option><option>11:00 a. m. – 1:00 p. m.</option><option>1:00 p. m. – 3:00 p. m.</option><option>3:00 p. m. – 5:00 p. m.</option><option>Otro horario (consultar disponibilidad)</option></select></div>
-        <div class="field full"><label for="address">Dirección de entrega</label><textarea id="address" name="address" minlength="8" maxlength="300" autocomplete="street-address" placeholder="Calle, número, colonia y referencias" required></textarea></div>
-        <div class="field full"><label for="notes">Indicaciones (opcional)</label><input id="notes" name="notes" type="text" maxlength="300" placeholder="Entre calles, color de fachada, etc."></div>
+        <div class="field"><label for="name">Tu nombre</label><input id="name" name="name" type="text" minlength="2" maxlength="100" autocomplete="name" placeholder="Nombre y apellido" required></div>
+        <div class="field"><label for="phone">WhatsApp</label><input id="phone" name="phone" type="tel" minlength="10" maxlength="18" autocomplete="tel" inputmode="tel" placeholder="10 dígitos" required></div>
+        <div class="field"><label for="quantity">¿Cuántos garrafones?</label><input id="quantity" name="quantity" type="number" min="1" max="30" step="1" value="1" required inputmode="numeric"><span class="hint">Máximo 30 por pedido.</span></div>
+        <div class="field"><label for="bottleType">Tipo de garrafón</label><select id="bottleType" name="bottleType" required><option value="">Selecciona tipo</option><option>Ciel</option><option>Bonafont</option><option>Epura</option><option>Otro</option></select></div>
+        <div class="field"><label for="date">Fecha preferida</label><input id="date" name="date" type="date" required></div>
+        <div class="field"><label for="schedule">Horario de entrega</label><select id="schedule" name="schedule" required><option value="Por confirmar por WhatsApp" selected>Que me confirmen por WhatsApp</option><option>9:00 a. m. – 11:00 a. m.</option><option>11:00 a. m. – 1:00 p. m.</option><option>1:00 p. m. – 3:00 p. m.</option><option>3:00 p. m. – 5:00 p. m.</option><option>Otro horario (consultar disponibilidad)</option></select></div>
+        <div class="field full"><label for="address">¿Dónde te lo entregamos?</label><textarea id="address" name="address" minlength="8" maxlength="300" autocomplete="street-address" placeholder="Calle, número, colonia y alguna referencia" required></textarea></div>
+        <details class="optional-notes field full"><summary>Agregar indicaciones <span>(opcional)</span></summary><label for="notes">Referencia para encontrar tu domicilio</label><input id="notes" name="notes" type="text" maxlength="300" placeholder="Entre calles, color de fachada, etc."></details>
         <div class="trap" aria-hidden="true"><label for="website">Sitio web</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
         <p id="totalLine" class="summary field full">Total estimado: —</p>
-        <div class="actions"><button id="submitOrder" type="submit" disabled>Enviar pedido</button><p class="privacy">Usaremos tus datos para preparar y confirmar esta entrega. No se muestran públicamente.</p></div>
+        <div class="actions"><button id="submitOrder" type="submit" disabled>Solicitar entrega</button><p class="privacy">Usaremos tus datos solo para preparar y confirmar esta entrega.</p></div>
       </form>
       <div id="status" class="status" role="status" aria-live="polite"></div>
       <p class="whatsapp">¿Prefieres pedir por WhatsApp? <a id="whatsappOrderLink" href="https://wa.me/524424704050" target="_blank" rel="noopener">Abrir chat con AQUA NOVA · 442 470 4050</a><br><span>El formulario de esta página registra tu solicitud automáticamente.</span></p>
