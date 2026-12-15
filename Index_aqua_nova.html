@@ -35,6 +35,7 @@
       <div class="price"><span>Precio público por garrafón</span><strong id="priceLine">Consultando precio…</strong></div>
       <form id="orderForm">
         <div class="field"><label for="quantity">Garrafones</label><input id="quantity" name="quantity" type="number" min="1" max="30" step="1" value="1" required inputmode="numeric"><span class="hint">Máximo 30 por solicitud.</span></div>
+        <div class="field"><label for="bottleType">Tipo de garrafón</label><select id="bottleType" name="bottleType" required><option value="">Selecciona</option><option>Ciel</option><option>Bonafont</option><option>Epura</option><option>Otro</option></select></div>
         <div class="field"><label for="name">Nombre</label><input id="name" name="name" type="text" minlength="2" maxlength="100" autocomplete="name" required></div>
         <div class="field"><label for="phone">Teléfono / WhatsApp</label><input id="phone" name="phone" type="tel" minlength="10" maxlength="18" autocomplete="tel" inputmode="tel" placeholder="10 dígitos" required></div>
         <div class="field"><label for="date">Fecha solicitada</label><input id="date" name="date" type="date" required></div>
@@ -117,7 +118,7 @@
             p_address: document.getElementById('address').value.trim(),
             p_delivery_date: requestedDate,
             p_schedule: document.getElementById('schedule').value,
-            p_notes: document.getElementById('notes').value.trim(),
+            p_notes: `Tipo de garrafón: ${document.getElementById('bottleType').value}\nIndicaciones: ${document.getElementById('notes').value.trim()}` ,
             p_website: document.getElementById('website').value
           });
           if (error) throw error;
