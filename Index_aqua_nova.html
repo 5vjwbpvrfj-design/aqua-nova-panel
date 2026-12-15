@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f4f7f4">
+  <meta name="theme-color" content="#103d61">
   <meta name="description" content="Solicita agua purificada a domicilio con AQUA NOVA.">
   <title>Hacer un pedido · AQUA NOVA</title>
   <style>
@@ -24,6 +24,46 @@
     footer{text-align:center;color:var(--muted);font-size:12px;padding:0 16px calc(20px + env(safe-area-inset-bottom));line-height:1.7}
     .trap{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
     @media(max-width:560px){header{padding:calc(10px + env(safe-area-inset-top)) 14px 10px}.brand{gap:9px}header img{width:48px;height:48px}.staff-link{font-size:11px;padding:6px 7px}main{margin:14px auto 28px}form{grid-template-columns:1fr;gap:12px}.field.full,.actions{grid-column:auto}.price{align-items:flex-start;flex-direction:column;gap:1px}.card{border-radius:14px}}
+  </style>
+  <style id="blue-mobile-order-theme">
+    :root{--ink:#173b5b;--muted:#627d93;--green:#1681b8;--green-dark:#0a6093;--paper:#f2f8fc;--line:#d5e5ef;--white:#fff;--pale:#e8f4fb;--red:#a63f3f;color-scheme:light}
+    body{background:linear-gradient(180deg,#eaf5fb 0,#f5f9fc 360px,var(--paper) 100%);color:var(--ink)}
+    header{background:#103d61;color:#fff;border-bottom:1px solid #0b5a89;box-shadow:0 3px 14px #0a41601a}
+    header img{background:#fff;border-radius:10px;padding:3px}
+    header strong{color:#fff}header span{color:#c9e3f2}
+    .staff-link{color:#e7f4fb;border-color:#72a9c9;background:#ffffff0b}.staff-link:hover{color:#fff;border-color:#c1e4f6;background:#ffffff16}
+    main{max-width:700px}.card{border-color:#d5e5ef;box-shadow:0 12px 34px #144d6b12}
+    .price{background:linear-gradient(120deg,#e6f4fb,#f3faff);border-color:#c5e1f0}.price span{color:#426883}.price strong{color:#075c91}
+    label{color:#214969}
+    input,select,textarea{border-color:#c8dce9;color:var(--ink);accent-color:#1681b8}
+    input:focus,select:focus,textarea:focus{outline:3px solid #1681b833;border-color:#1681b8;box-shadow:0 0 0 1px #1681b81a}
+    select option{background:#fff;color:#173b5b}
+    .summary{background:#eaf5fb;color:#285a7b;border:1px solid #d3eafa}
+    button,.button{background:#147bb2;box-shadow:0 4px 12px #0b659626}button:hover,.button:hover{background:#0a6093}
+    .status{background:#eaf5fb;border-color:#cfe5f3;color:#285a7b}.whatsapp a{color:#09699f}
+    @media(max-width:560px){
+      header{position:sticky;top:0;z-index:5;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+      .brand{gap:8px}header img{width:44px;height:44px}.brand strong{font-size:16px}.brand span{font-size:12px}
+      .staff-link{font-size:11px;padding:7px 8px;border-radius:9px}
+      main{width:calc(100% - 20px);margin:12px auto calc(25px + env(safe-area-inset-bottom))}
+      .card{padding:19px 15px 20px;border-radius:16px}
+      h1{font-size:28px}.intro{font-size:14px;margin-bottom:17px}
+      .price{flex-direction:row;align-items:center;justify-content:space-between;gap:8px;padding:12px;margin-bottom:16px;border-radius:12px}
+      .price span{font-size:13px}.price strong{font-size:19px}
+      form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+      .field,.field.full,.actions{grid-column:1/-1;margin:0}
+      label{font-size:14px;margin-bottom:5px}
+      input,select,textarea{min-height:52px;padding:12px;font-size:16px;border-radius:11px}
+      textarea{min-height:88px}
+      .hint{font-size:12px}
+      .summary{padding:12px;font-size:14px;border-radius:11px}
+      .actions{gap:9px;margin-top:2px}.actions button{min-height:54px;border-radius:12px;font-size:16px}
+      .privacy{font-size:11px;line-height:1.45}
+      .whatsapp{margin-top:15px;font-size:13px}.whatsapp a{display:inline-flex;min-height:44px;align-items:center;padding:8px 13px;margin-top:4px;border:1px solid #c9e2f0;border-radius:999px;background:#eef7fc;text-decoration:none}
+      footer{font-size:11px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+    }
+    @media(max-width:380px){header{gap:7px;padding-left:9px;padding-right:9px}.brand{gap:6px}header img{width:40px;height:40px}.brand strong{font-size:14px}.brand span{font-size:11px}.staff-link{font-size:10px;padding:6px}.card{padding:16px 12px}.price span{font-size:12px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
